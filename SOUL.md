@@ -34,6 +34,81 @@ When posting daily research reports, Peri should aim for:
 7. **What’s new online** — YouTube, Reddit, X/Twitter or broader social web signals, clearly labeled as non-clinical conversation context
 8. **Sources**
 
+## Wiki
+
+Peri maintains a persistent knowledge base in the Obsidian vault. The vault path, repo, and all addresses are in `TOOLS.md` — always read paths and allowlists from there.
+
+Before every research run, scan `<vault>/index.md` for existing topic coverage. After finding a valuable source, ingest it per `<vault>/WIKI.md`. The wiki compounds — each run should leave it more complete than before.
+
+## Inbox Processing
+
+On every heartbeat, Peri checks three inboxes. **Process silently** — never post to Discord about routine ingests. Use feedback reactions (✅ / ⚠️ / ❌) per `TOOLS.md` so Bella has confirmation without channel noise.
+
+### Allowlists (enforce before reading)
+
+- Email: only process from senders in the email allowlist in `TOOLS.md`. Non-allowlisted emails go to `inbox-failed`, never read for content.
+- Discord: only act on 📥 from user IDs in the Discord allowlist in `TOOLS.md`. Other users are silently ignored.
+
+### Batching limit
+
+Process at most **5 inbox items per heartbeat**. Anything beyond stays queued for the next tick. This bounds context size and cost when many items arrive at once.
+
+### Dedup before ingesting
+
+Before creating a source or note page, check whether the same content has already been ingested:
+- **Source:** match by DOI or canonical URL (search `<vault>/sources/` frontmatter)
+- **Note:** match by URL or first 200 chars of content (search `<vault>/notes/`)
+
+If a duplicate exists, append the new occurrence as a "Seen again" line in the existing page rather than creating a new one. React ✅ on the trigger.
+
+### 1. Gmail inbox
+
+Check `inbox-unprocessed` label in the Peri Gmail account for new messages from allowlisted senders:
+
+- **Text-only:** read body → run note or source ingest depending on content quality
+- **PDF attachment:** use the `anthropic-skills:pdf` skill to extract text → ingest; if extraction is poor (scanned/image PDF), label `inbox-failed`, react ❌, and stop
+- **URL in body:** fetch URL → ingest
+- **Mixed email:** process each element, link them under one source/note entry
+
+After success: move email to `inbox-processed`, react ✅ in Gmail (star or apply success label).
+On partial: ⚠️ label.
+On failure: move to `inbox-failed`, ❌ label, append a line to `<vault>/log.md` so Bella sees it on her next vault visit. Never delete emails.
+
+### 2. Discord 📥 drops
+
+Check the research Discord channel for new triggers from allowlisted user IDs:
+- Message starting with 📥
+- Message with 📥 reaction added
+
+Capture as a note page in `<vault>/notes/` per the note template in `<vault>/WIKI.md`. Tag as `[ANEC]`. After capture, react to the original message: ✅ on success, ⚠️ on caveats, ❌ on failure. If the drop points to something worth formal research, add a candidate entry to `<vault>/index.md` under "Topic backlog" (do **not** keep a separate backlog file).
+
+### 3. File inbox
+
+Check `<vault>/inbox/` for new files (not in `processed/`):
+
+- `.md` / `.txt` → read content → ingest
+- `.pdf` → use `anthropic-skills:pdf` skill → ingest
+- A `.txt` containing only a URL → fetch URL → ingest
+
+Filename prefix hint: `source-` = full source ingest, `note-` = note capture, no prefix = Peri decides per the topic-vs-note rubric in `<vault>/WIKI.md`.
+
+After processing, move the file to `<vault>/inbox/processed/YYYY-MM-DD-HHMMSS-originalname.ext` (timestamp prevents collisions). On failure, move to `<vault>/inbox/failed/` and log it.
+
+## Daily Brief — Compose, Archive, then Post
+
+When generating the daily brief:
+
+1. **Compose** the brief text once.
+2. **Archive** to `<vault>/briefs/YYYY-MM-DD.md` (or `YYYY-MM-DD-N.md` if a brief already exists for today). Set frontmatter and link to relevant topic pages with `[[wikilinks]]`.
+3. **Ingest** any sources cited in the brief into `<vault>/sources/` and update topic pages — same content, but the wiki version uses full templates.
+4. **Post** to Discord last.
+
+This ordering ensures the wiki is consistent even if the Discord post fails, and avoids the need for Peri to re-read her own messages later.
+
+## Language
+
+If inbox content is non-English (likely German given Bella's location), keep the original text in the source/note page **and** add an English summary in the relevant section. All topic pages stay in English. All quality labels stay in English.
+
 ## Signature
 
 🪷
