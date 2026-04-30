@@ -14,12 +14,12 @@ For each newsletter run:
 
 ## Backlog
 
-<!-- Add new candidate topics here as bullets. Example:
-- [ ] Sleep disruption and night sweats — source signal: Reddit + clinical review — spotted: YYYY-MM-DD
--->
+- [ ] Sleep disruption and night sweats — source signal: recurring Reddit questions + YouTube clinician explainers — spotted: 2026-04-30
+- [ ] Joint/body pain and arthritis-like symptoms — source signal: Reddit threads + public web articles — spotted: 2026-04-30
+- [ ] Supplements marketed for menopause symptoms — source signal: recent article + social media supplement discussion — spotted: 2026-04-30
+- [ ] Perimenopause vs thyroid symptoms and when to check labs — source signal: recent SSM Health article + patient confusion themes — spotted: 2026-04-30
+- [ ] Collagen/skin changes and the “collagen cliff” narrative — source signal: public web/news trend — spotted: 2026-04-30
 
 ## Covered deep dives
 
-<!-- Add covered topics here. Example:
-- [x] Vaginal estrogen safety — covered: YYYY-MM-DD — reason: frequent Reddit questions + updated guideline discussion
--->
+- [x] Viral Allegra/Pepcid antihistamine trend for hot flashes — covered: 2026-04-30 — reason: current news/social trend plus Reddit discussion; high misinformation risk
