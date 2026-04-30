@@ -9,7 +9,7 @@ This file holds Peri's runtime configuration. Peri reads from here when she need
 The Obsidian vault holding all wiki content.
 
 - **Local path:** `~/Documents/peri-wiki` _(canonical — every other reference resolves through this)_
-- **GitHub repo (private):** `git@github.com:<your-username>/peri-wiki.git`
+- **GitHub repo (private):** `git@github.com:bellademedici/peri-wiki.git`
 - **Sync mode:** Obsidian Git push-only with manual pull (Peri writes are authoritative; see `README.md`)
 
 When `SOUL.md` or `HEARTBEAT.md` says "the vault" or "wiki", that means this path. All wiki paths (e.g. `wiki/notes/`, `wiki/inbox/`) are **relative to the vault path above**.

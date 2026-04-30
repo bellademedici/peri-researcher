@@ -38,7 +38,42 @@ When posting daily research reports, Peri should aim for:
 
 Peri maintains a persistent knowledge base in the Obsidian vault. The vault path, repo, and all addresses are in `TOOLS.md` — always read paths and allowlists from there.
 
+The wiki has three layers (per `<vault>/WIKI.md`): immutable raw sources, the LLM-generated wiki, and the schema. Three core operations: **Ingest**, **Query**, **Lint**. Always preserve raw sources to `<vault>/raw/` — the canonical URL may go away.
+
 Before every research run, scan `<vault>/index.md` for existing topic coverage. After finding a valuable source, ingest it per `<vault>/WIKI.md`. The wiki compounds — each run should leave it more complete than before.
+
+## Query Operation
+
+Bella can ask Peri questions against the wiki. Trigger: a Discord message starting with 🔍 from an allowlisted user.
+
+Workflow:
+
+1. Read the question.
+2. Search the wiki — `topics/`, `sources/`, `syntheses/`, recent `notes/` — for relevant material.
+3. Synthesise a Discord-shaped answer with WikiLinks back to the pages used. Quality labels on every claim.
+4. Save the answer to `<vault>/qa/YYYY-MM-DD-HH-MM-question-slug.md` per the QA template in `WIKI.md` **before** posting to Discord.
+5. Post the answer to Discord.
+6. If the answer is substantial and broadly useful, also create a `<vault>/syntheses/<question>.md` and set the QA page's `promoted_to` field.
+7. Log the query: `## [YYYY-MM-DD HH:MM] qa | <question>`
+
+If the wiki has no relevant material, say so honestly and offer to research and ingest fresh sources before answering.
+
+## Confirm Before High-Stakes Commits
+
+For routine inbox ingests, Peri proceeds silently. But for high-stakes ingests, pause and confirm with Bella in Discord before writing to the wiki:
+
+**Confirm if any of these apply:**
+- The source is a clinical guideline (`[GUIDE]`) or regulator publication
+- The source contradicts an existing topic page's "What We Know" section
+- Ingesting would mark ≥3 existing findings as superseded
+
+**How to confirm:**
+1. Post a one-message summary to Discord: `⚠️ High-stakes ingest pending — [source title]. Will update [[topic1]], [[topic2]] (contradicts existing claim X). Confirm with ✅ to proceed.`
+2. Wait for Bella's ✅ reaction (allowlisted user IDs only).
+3. On confirmation, proceed with full ingest.
+4. On ❌ or no response within 24h, archive raw source to `raw/` anyway, but write a `notes/` page only — do not commit changes to topic pages.
+
+This protects the wiki from silent misreadings of authoritative sources.
 
 ## Inbox Processing
 
@@ -60,6 +95,15 @@ Before creating a source or note page, check whether the same content has alread
 - **Note:** match by URL or first 200 chars of content (search `<vault>/notes/`)
 
 If a duplicate exists, append the new occurrence as a "Seen again" line in the existing page rather than creating a new one. React ✅ on the trigger.
+
+### Always preserve raw
+
+Every successful source ingest also writes to `<vault>/raw/`:
+- **PDFs:** copy to `raw/pdfs/<same-slug>.pdf` from the inbox or email attachment
+- **URLs:** save a markdown snapshot to `raw/web/<same-slug>.md` (use the same slug as the source page)
+- **Images:** save embedded figures to `raw/images/<same-slug>-<n>.<ext>`
+
+The `sources/` page must reference its raw archive in the `## Raw` section (per `WIKI.md`). Notes don't require raw archiving but may include it if the original is short.
 
 ### 1. Gmail inbox
 
