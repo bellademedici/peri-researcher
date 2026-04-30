@@ -54,91 +54,88 @@ The schema (`wiki-template/WIKI.md`) lives here so it's version-controlled and s
 
 ---
 
-## Setup overview
+## Setup overview & current state
 
-There are six steps. Total time: ~30 minutes.
+| # | Step | Status |
+|---|---|---|
+| 1 | SSH key registered with GitHub | ✅ Done |
+| 1b | SSH key loaded into agent (passphrase) | ☐ **You need to do this** |
+| 2 | Private `peri-wiki` repo created on GitHub | ✅ Done — [github.com/bellademedici/peri-wiki](https://github.com/bellademedici/peri-wiki) |
+| 3 | Vault bootstrapped at `~/Documents/peri-wiki/` | ✅ Done |
+| 4 | Obsidian installed | ✅ Done |
+| 4b | Obsidian community plugins (Git, Dataview, Templater) | ☐ **You need to do this** |
+| 4c | Obsidian Git configured push-only | ☐ **You need to do this** |
+| 5 | Gmail labels (`inbox-unprocessed`, `inbox-processed`, `inbox-failed`) | ☐ **You need to do this** |
+| 5b | Gmail connector authorised in OpenClaw | ☐ **You need to do this** |
+| 6 | `TOOLS.md` GitHub username + email allowlist + Discord user ID | ✅ Done |
+| 6b | `TOOLS.md` Discord channel name | ☐ **Tell me the channel name and I'll fill it in** |
+| 7 | Cron jobs scheduled in OpenClaw | ☐ **You need to do this** |
+| 8 | Backups configured (Time Machine etc.) | ☐ **You need to do this** |
+| 9 | Obsidian Web Clipper browser extension | ☐ Optional |
 
-1. Add your SSH key to GitHub
-2. Create the private `peri-wiki` repo on GitHub
-3. Bootstrap the vault from `wiki-template/`
-4. Install Obsidian and configure it
-5. Create the Peri Gmail and connect it to OpenClaw
-6. Fill in `TOOLS.md` with your real values
+The remaining setup is ~15 minutes of clicking through Obsidian, Gmail, OpenClaw, and one terminal command.
 
 ---
 
-## Step 1 — SSH key on GitHub
+## Step 1 — SSH key on GitHub ✅ done
 
-You already have an SSH key on this machine (`~/.ssh/id_ed25519.pub`), but it's not yet registered with GitHub. Quick fix:
+Your public key is registered on GitHub at [github.com/settings/keys](https://github.com/settings/keys).
+
+### Step 1b — Load the SSH key into the agent ☐ pending
+
+Your SSH key has a passphrase, and macOS's SSH agent doesn't have it yet. Without this, every `git push` (including Obsidian Git's auto-sync) will fail with `Permission denied (publickey)`. **One-time fix:**
 
 ```bash
-cat ~/.ssh/id_ed25519.pub | pbcopy
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
 ```
 
-This copies your public key. Then:
-
-1. Go to [github.com/settings/keys](https://github.com/settings/keys)
-2. Click **New SSH key**
-3. Title: `peri-mac` (or any label)
-4. Paste, click **Add SSH key**
-
-Verify:
+Enter the passphrase when prompted. macOS will store it in Keychain so it's loaded automatically on every login. Verify:
 
 ```bash
 ssh -T git@github.com
 ```
 
-You should see `Hi <your-username>! You've successfully authenticated…`. If not, GitHub's docs cover the troubleshooting.
+You should see `Hi bellademedici! You've successfully authenticated…`.
 
 ---
 
-## Step 2 — Create the private `peri-wiki` repo
+## Step 2 — Private `peri-wiki` repo ✅ done
 
-1. Go to [github.com/new](https://github.com/new)
-2. Repository name: `peri-wiki`
-3. **Visibility: Private** (important — this holds your research data)
-4. Do **not** initialise with README, `.gitignore`, or licence (we'll seed from the template)
-5. Click **Create repository**
+The repo exists at [github.com/bellademedici/peri-wiki](https://github.com/bellademedici/peri-wiki) — visibility: private.
 
-Note the SSH URL: `git@github.com:<your-username>/peri-wiki.git`.
+> **For future reference / disaster recovery:** if you ever need to recreate this from scratch:
+> ```bash
+> gh repo create peri-wiki --private --description "Peri's research wiki"
+> ```
+> Or via web UI: [github.com/new](https://github.com/new) → name `peri-wiki`, visibility Private, no auto-init.
 
 ---
 
-## Step 3 — Bootstrap the vault from the template
+## Step 3 — Vault bootstrap ✅ done
 
-From this repo's root, run:
+The vault is at `~/Documents/peri-wiki/`, initialised, committed, and pushed to the GitHub repo. The structure includes all three layers: `raw/`, the wiki layer (`topics/`, `sources/`, `syntheses/`, `qa/`, `notes/`, `briefs/`), and the schema (`WIKI.md`).
 
-```bash
-# 1. Copy the scaffold to its permanent home
-mkdir -p ~/Documents
-cp -R wiki-template ~/Documents/peri-wiki
-
-# 2. Init git in the vault
-cd ~/Documents/peri-wiki
-git init -b main
-git remote add origin git@github.com:<your-username>/peri-wiki.git
-
-# 3. Initial commit and push
-git add .
-git commit -m "Bootstrap Peri wiki from template"
-git push -u origin main
-```
-
-Replace `<your-username>` with your actual GitHub username.
-
-You now have a private vault with the schema, empty folders, and inbox README — both locally and on GitHub.
+> **For future reference:** to recreate from `wiki-template/`:
+> ```bash
+> mkdir -p ~/Documents
+> cp -R wiki-template ~/Documents/peri-wiki
+> cd ~/Documents/peri-wiki
+> rm -f README.md  # the template README is scaffold-only
+> git init -b main
+> git remote add origin git@github.com:bellademedici/peri-wiki.git
+> git add . && git commit -m "Bootstrap Peri wiki from template"
+> git push -u origin main
+> ```
 
 ---
 
 ## Step 4 — Install and configure Obsidian
 
-### Install
+### Install ✅ done
 
-1. Download from [obsidian.md](https://obsidian.md) (Mac app)
-2. Open Obsidian → **Open folder as vault** → select `~/Documents/peri-wiki`
-3. You should see `WIKI.md`, `index.md`, and the empty folders in the sidebar
+Obsidian is installed. Open it and **Open folder as vault** → select `~/Documents/peri-wiki`. You should see `WIKI.md`, `index.md`, and the folders in the sidebar.
 
-### Install community plugins
+### Step 4b — Install community plugins ☐ pending
 
 **Settings → Community plugins → Turn on community plugins → Browse**, then install and enable:
 
@@ -148,7 +145,7 @@ You now have a private vault with the schema, empty folders, and inbox README �
 | **Dataview** | Query notes like a database (e.g. "all topics updated this week") |
 | **Templater** | Apply templates to new notes |
 
-### Configure Obsidian Git — push-only
+### Step 4c — Configure Obsidian Git push-only ☐ pending
 
 This is important. Peri writes files directly to the vault. If Obsidian Git auto-pulls while Peri is mid-write, you'll get conflicts. Configure it as **push-only**:
 
@@ -176,23 +173,21 @@ To pull (e.g. if you edited from another machine), use the command palette: `Obs
 
 ## Step 5 — Peri Gmail and Discord allowlists
 
-### Gmail (already created)
+### Step 5a — Gmail labels ☐ pending
 
-The Peri Gmail is `perimenopause641@gmail.com`. In that account, create three labels:
+The Peri Gmail is `perimenopause641@gmail.com`. Sign in and create three labels (sidebar → **+ New label**):
 
 - `inbox-unprocessed` — Peri reads from here
 - `inbox-processed` — Peri moves successful items here
 - `inbox-failed` — items Peri couldn't process or that came from a non-allowlisted sender
 
-To add a label in Gmail: sidebar → **+ New label**.
+### Step 5b — Connect Gmail to Peri in OpenClaw ☐ pending
 
-### Connect Gmail to Peri (OpenClaw)
+In OpenClaw, open the **Connectors** view, search for **Gmail**, click **Connect**, and authorise with **`perimenopause641@gmail.com`** (not your personal Gmail). Grant read + modify (label) permissions.
 
-In OpenClaw, open the **Connectors** view, search for **Gmail**, click **Connect**, and authorise with the **Peri** account (not your personal Gmail). Make sure to grant read + modify (label) permissions.
+### Sender allowlist ✅ already in `TOOLS.md`
 
-### Sender allowlist
-
-These are already set in `TOOLS.md`. Peri only processes emails from:
+Peri only processes emails from:
 - `nskunca@gmail.com`
 - `bellademedici1519@gmail.com`
 
@@ -200,39 +195,40 @@ Anything else is moved to `inbox-failed` and never read for content.
 
 ### Discord
 
-You already have a Discord channel for Peri. Two things to confirm in `TOOLS.md`:
+You already have a Discord channel for Peri. Two things in `TOOLS.md`:
 
-- The channel name (update `<update with channel name>` placeholder)
-- The user ID allowlist (already set: `1498981912813768725` — you)
+- ✅ User ID allowlist set: `1498981912813768725` (you)
+- ☐ Channel name placeholder still says `<update with channel name>` — tell Claude Code the channel name and it'll be filled in
 
 How to send things via Discord:
 - Start a message with 📥 → captured as note
 - React with 📥 to any message → that message captured as note
+- Start a message with 🔍 → query — Peri synthesises an answer from the wiki
 - Peri reacts ✅ / ⚠️ / ❌ once she's processed it
 
 ---
 
-## Step 6 — Fill in `TOOLS.md`
+## Step 6 — `TOOLS.md` ✅ mostly done
 
-Open `TOOLS.md` in this repo and replace the remaining placeholders:
-
-- `<your-username>` → your GitHub username (in the vault repo URL)
-- `<update with channel name>` → your Peri Discord channel
-
-Commit and push the change so Peri's runtime config is correct.
+`TOOLS.md` already has:
+- ✅ Vault path (`~/Documents/peri-wiki`)
+- ✅ GitHub repo URL (`git@github.com:bellademedici/peri-wiki.git`)
+- ✅ Email allowlist
+- ✅ Discord user ID allowlist
+- ☐ Discord channel name (one placeholder remaining)
 
 ---
 
-## Step 7 — Schedule the cron jobs
+## Step 7 — Schedule the cron jobs ☐ pending
 
-Two recurring tasks (configured via OpenClaw's scheduled tasks / `schedule` skill):
+Two recurring tasks need to be created in OpenClaw (these run as Peri, so they have to be set up in OpenClaw's interface — Claude Code can't create them).
 
-| Task | Cron | What |
+In OpenClaw, run `/schedule` and create:
+
+| Task | Cron (Europe/Zurich) | What |
 |---|---|---|
-| Daily research brief | `0 7 * * *` (Europe/Zurich) | Research → wiki ingest → Discord post |
-| Weekly wiki lint | `0 6 * * 1` (Monday 06:00) | Run lint checks, post summary if anything found |
-
-Set these up using the `/schedule` skill — Peri can walk you through it.
+| Daily research brief | `0 7 * * *` | Research → wiki ingest → Discord post |
+| Weekly wiki lint | `0 6 * * 1` | Run lint checks, post summary if anything found |
 
 ---
 
@@ -308,7 +304,10 @@ The graph view becomes useful around 20+ topic pages — clusters form around HR
 ## Troubleshooting
 
 **`ssh -T git@github.com` says permission denied**
-→ Step 1 isn't complete — your public key isn't on GitHub yet.
+→ Most likely your SSH key isn't loaded in the agent. Run `ssh-add --apple-use-keychain ~/.ssh/id_ed25519` and enter your passphrase. If that doesn't fix it, your public key may not be on GitHub yet — check [github.com/settings/keys](https://github.com/settings/keys).
+
+**`git push` fails with permission denied (publickey) — same fix**
+→ Run the `ssh-add` command above. macOS Keychain remembers the passphrase across logins.
 
 **Obsidian shows merge conflicts**
 → Auto-pull is on. Re-check Step 4: pull interval should be `0`.
