@@ -6,25 +6,40 @@ Peri is an automated research assistant that monitors perimenopause and menopaus
 
 ## Architecture
 
+The wiki implements the LLM Wiki pattern (Andrej Karpathy's gist) — three layers, three operations.
+
 ```
-You (email / Discord 📥 / file drop)
-        ↓
-Peri checks inboxes on each heartbeat (adaptive — see HEARTBEAT.md)
-        ↓
-Allowlist filter → only process allowed senders / user IDs
-        ↓
-Dedup check → skip if already ingested
-        ↓
-Decision: full source ingest vs note capture (rubric in WIKI.md)
-        ↓
-Write to Obsidian vault (~/Documents/peri-wiki/)
-        ↓
-Obsidian Git pushes to private GitHub repo
-        ↓
-You browse, search, and explore in Obsidian
+                 ┌─ Layer 1: raw/         (immutable PDFs, HTML snapshots, images)
+Vault layout ────┼─ Layer 2: topics/, sources/, syntheses/, qa/, notes/, briefs/
+                 └─ Layer 3: WIKI.md       (schema)
+
+Three operations:
+
+  Ingest   ← email / 📥 Discord drop / file inbox / web clipper
+              ↓
+              Allowlist filter → Dedup check → Topic-vs-note rubric
+              ↓
+              Write to Layer 1 (raw/) AND Layer 2 (sources/, topics/, etc.)
+              ↓
+              Append to log.md, update index.md
+              ↓
+              Obsidian Git pushes to private GitHub repo
+
+  Query    ← 🔍 question in Discord
+              ↓
+              Search wiki → Synthesise answer with citations → Save to qa/
+              ↓
+              Post answer to Discord
+              (substantial answers also become syntheses/ pages)
+
+  Lint     ← scheduled Mondays 06:00
+              ↓
+              Find contradictions, stale claims, orphans, promotable notes
+              ↓
+              Post summary to Discord if anything actionable
 ```
 
-Daily research runs post to Discord **and** ingest findings into the wiki, so knowledge compounds over time.
+You browse, search, and explore in Obsidian. Knowledge compounds — every ingest, query, and lint pass leaves the wiki more useful than before.
 
 ---
 
@@ -230,9 +245,29 @@ Set these up using the `/schedule` skill — Peri can walk you through it.
 | Send Peri a URL | Email it, or `📥 https://...` in Discord |
 | Drop an informal note | `📥 some text` in Discord, or 📥 reaction on any message |
 | Drop a file | Place it in `~/Documents/peri-wiki/inbox/` |
+| **Ask Peri a question** | `🔍 Your question` in Discord — Peri synthesises from the wiki and saves the answer to `qa/` |
+| Clip an article from your browser | Use Obsidian Web Clipper (see optional tooling below) |
 | Browse the wiki | Open Obsidian, `Cmd+O` to search, `Cmd+G` for graph view |
-| See ingest history | `wiki/log.md` |
-| See all topics + backlog | `wiki/index.md` |
+| See ingest history | `~/Documents/peri-wiki/log.md` |
+| See all topics + backlog | `~/Documents/peri-wiki/index.md` |
+
+---
+
+## Optional tooling
+
+These extend the wiki and aren't required, but worth knowing about:
+
+### Obsidian Web Clipper
+
+A browser extension that converts a web article to clean markdown and saves it directly into a vault folder. Set it to save into `~/Documents/peri-wiki/inbox/` and Peri will process it on her next heartbeat.
+
+Install: search for "Obsidian Web Clipper" in your browser's extension store. Configure it to point at `~/Documents/peri-wiki/inbox/` with a default filename like `clip-{date}-{title}.md`.
+
+### qmd (optional)
+
+A local hybrid BM25 + vector search tool for markdown vaults, available as a CLI and MCP server. Once the wiki has 50+ pages, qmd makes Peri's Query operation faster and more accurate. Skip until you have enough content to need it.
+
+Install instructions: see [github.com/karpathy/qmd](https://github.com/karpathy/qmd) (or its successor — search "qmd markdown wiki").
 
 ---
 

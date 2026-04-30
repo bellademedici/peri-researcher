@@ -4,6 +4,14 @@ This file defines how Peri maintains the wiki. Follow these conventions exactly 
 
 ---
 
+## Three-Layer Architecture
+
+The vault implements the LLM Wiki pattern's three-layer separation:
+
+- **Layer 1: Raw sources** — `raw/` — immutable verbatim copies of every original (PDFs, HTML snapshots, images). Peri reads but never modifies these.
+- **Layer 2: The wiki** — `topics/`, `sources/`, `notes/`, `syntheses/`, `qa/`, `briefs/` — Peri-generated structured markdown. Peri owns all writes.
+- **Layer 3: The schema** — this file. Defines structure, conventions, and operations.
+
 ## Directory Layout
 
 ```
@@ -11,10 +19,13 @@ This file defines how Peri maintains the wiki. Follow these conventions exactly 
 ├── WIKI.md           ← this file (schema + conventions)
 ├── index.md          ← master catalog + topic backlog
 ├── log.md            ← append-only ingest log
-├── topics/           ← permanent notes: one file per concept, symptom, treatment, hormone
-├── sources/          ← literature notes: one file per processed study or article
-├── notes/            ← fleeting notes: Discord drops, quick captures, informal context
-├── briefs/           ← archive of posted Discord briefs
+├── raw/              ← LAYER 1: immutable original sources (PDFs, HTML snapshots, images)
+├── topics/           ← LAYER 2: permanent notes — one file per concept/symptom/treatment/hormone
+├── sources/          ← LAYER 2: literature notes — one file per processed study or article
+├── syntheses/        ← LAYER 2: comparison/synthesis pages across multiple topics
+├── qa/               ← LAYER 2: answers to Bella's queries, saved as compounding pages
+├── notes/            ← LAYER 2: fleeting notes — Discord drops, quick captures, informal context
+├── briefs/           ← LAYER 2: archive of posted Discord briefs
 ├── inbox/            ← file drop folder (Peri reads, processes, then moves files out)
 │   ├── processed/    ← successfully processed
 │   └── failed/       ← could not process — needs manual review
@@ -104,6 +115,29 @@ If source content is non-English (German, French, Italian — likely given Bella
 - Add an English translation/summary as the main body
 - Topic pages, log, index, and quality labels stay in English
 - Tag with `lang: <iso-code>` in frontmatter
+
+---
+
+## Raw Sources (`raw/`)
+
+Every ingest preserves the original verbatim. Peri reads but never modifies anything in `raw/`.
+
+**What goes here:**
+- PDFs from email or inbox — copy from `inbox/processed/` to `raw/pdfs/YYYY-MM-DD-slug.pdf`
+- URL ingests — save a markdown snapshot (or HTML) to `raw/web/YYYY-MM-DD-slug.md` so the article survives if the URL 404s
+- Images, figures, tables embedded in articles — `raw/images/YYYY-MM-DD-slug-N.png`
+
+**Naming:** match the slug in the corresponding `sources/` page so they're easy to pair.
+
+**Source page links:** every `sources/` page must include a `## Raw` section linking to its raw archive copy in addition to the canonical URL.
+
+```markdown
+## Raw
+- Local snapshot: [[2026-04-30-estrogen-rct.pdf]] (in raw/pdfs/)
+- Canonical URL: https://...
+```
+
+Images embedded in articles are stored alongside the snapshot in `raw/images/`. Topic and source pages reference them via Obsidian's `![[image-filename.png]]` embed syntax.
 
 ---
 
@@ -201,11 +235,96 @@ Note funding source. "Not reported" if absent.
 
 - [[topic-name]] — what changed
 
+## Raw
+
+- Local snapshot: [[2026-04-30-slug.pdf]] (or `.md` for web snapshots)
+- Canonical URL: https://...
+
 ## URL / DOI
 
 ```
 
 **Quality stars:** ⭐⭐⭐ RCT or high-quality SR · ⭐⭐ OBS or smaller RCT · ⭐ Expert opinion or notable limitations.
+
+**Cross-linking expectation:** a typical source ingest should touch **10–15 wiki pages** (topics, related sources, syntheses). Fewer than 5 cross-links suggests the source isn't being situated in the existing wiki — go back and find more connections.
+
+---
+
+## Synthesis Pages (`syntheses/`)
+
+Synthesis pages cite across multiple topic pages to answer a real comparison or question. Different from topic pages (which cover one concept) — these pull from many.
+
+**When to create one:**
+- A query result is substantial and broadly useful (worth saving for future reference)
+- Bella explicitly asks for a comparison ("HRT vs SERMs for vasomotor symptoms")
+- The lint pass identifies that several topic pages are converging on a comparison worth synthesising
+
+**Filename:** `kebab-case-question.md` — globally unique. Examples: `hrt-vs-serms-vasomotor.md`, `vitamin-d-bone-density-evidence-strength.md`
+
+```markdown
+---
+tags: [synthesis]
+question: e.g. "Does HRT outperform SERMs for hot flashes?"
+last_updated: YYYY-MM-DD
+references_topics: ["[[hot-flashes]]", "[[hrt-safety]]", "[[serms]]"]
+---
+
+# Synthesis: <question>
+
+## Short Answer
+
+One paragraph. Quality labels on every claim.
+
+## Evidence
+
+- Claim. [RCT] ([[source-slug]])
+- Claim. [SR] ([[source-slug]])
+
+## What's Contested
+
+- Where the topics genuinely disagree.
+
+## Topics This Draws From
+
+- [[hot-flashes]]
+- [[hrt-safety]]
+
+## Related Syntheses
+
+- [[other-synthesis]]
+```
+
+---
+
+## QA Pages (`qa/`)
+
+Every Query that Peri answers is saved here so the answer compounds (the gist's "valuable results become wiki pages" rule).
+
+**Filename:** `YYYY-MM-DD-HH-MM-question-slug.md` — timestamped to allow multiple per day.
+
+```markdown
+---
+tags: [qa]
+asked_by: bella
+asked_at: YYYY-MM-DD HH:MM
+question: "<full question as asked>"
+references: ["[[topic]]", "[[source]]"]
+promoted_to: [[synthesis-name]]   # if answer was substantial enough
+---
+
+# Q: <question>
+
+## Answer
+
+Synthesised from the wiki. Quality labels on every claim. WikiLinks to source/topic pages.
+
+## Sources Used
+
+- [[topic]] — what was drawn
+- [[source]] — what was drawn
+```
+
+If the same question (or close variant) appears repeatedly, lint flags it for promotion to a synthesis page.
 
 ---
 
@@ -299,16 +418,24 @@ The single catalog and topic backlog. Update on every ingest.
 
 ## Log (`log.md`)
 
-Append-only. New entries at the **top**.
+Append-only. New entries at the **top**. Use this exact prefix format so unix tools can parse it:
+
+```
+## [YYYY-MM-DD HH:MM] <type> | <title-or-slug>
+```
+
+`<type>` is one of: `ingest-source`, `ingest-note`, `ingest-synthesis`, `qa`, `brief`, `lint`, `failed`. The pipe and angle-bracket positions matter — they let Bella `grep '^## \[2026-04' log.md` for April activity, or `grep ' qa | '` for all questions answered.
+
+Full entry:
 
 ```markdown
-## YYYY-MM-DD HH:MM UTC
+## [YYYY-MM-DD HH:MM] ingest-source | Estrogen RCT 2026
 
-- **Type:** source | note | brief | failed
-- **File:** [[filename]]
-- **Topics updated:** [[topic]], [[topic]]
-- **New topics created:** none / [[topic]]
-- **Notes:** contradictions, dedup hits, language, etc.
+- **File:** [[2026-04-30-estrogen-rct]]
+- **Raw archive:** [[2026-04-30-estrogen-rct.pdf]]
+- **Topics updated:** [[hot-flashes]], [[hrt-safety]], [[bone-density]]
+- **New topics created:** none
+- **Notes:** Contradicts [[2024-08-old-study]] on bone density — flagged in [[hrt-safety]]
 ```
 
 Failed processing also gets a log entry so Bella can see what went wrong.
