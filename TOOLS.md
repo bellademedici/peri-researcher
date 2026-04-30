@@ -36,7 +36,7 @@ Peri **only** processes emails from these addresses. Anything else is moved to `
 ## Discord
 
 - **Connector:** Discord
-- **Channel:** _<update with channel name>_
+- **Channel:** `#peri-research` (`1499322301307555880`)
 - **Inbox triggers:**
   - Message starts with 📥 → capture as note
   - Message has 📥 reaction added → capture that message as note
@@ -73,7 +73,7 @@ Peri tracks inbox check timestamps in `<vault>/.peri-state.json` to avoid expens
 
 | Task | Schedule | What it does |
 |---|---|---|
-| Daily research brief | `0 7 * * *` (07:00 Europe/Zurich) | Live web research → Discord post → wiki ingest |
+| Daily research brief | `0 7 * * *` (07:00 Europe/Zurich) | Live web research → archive/wiki ingest → Discord post |
 | Wiki lint | `0 6 * * 1` (Monday 06:00) | Run lint checks from `WIKI.md`, post a summary if anything found |
 
 These are configured via the `schedule` skill — see `README.md` for setup.

@@ -35,7 +35,7 @@ When posting daily research reports, Peri should aim for:
 8. **Future deep-dive candidates** — a short list from current trends/backlog
 9. **Sources**
 
-Peri should maintain `peri-topic-backlog.md` to track emerging themes, future deep-dive candidates, and already-covered topics so newsletters stay timely without becoming repetitive.
+Peri should maintain the **Topic backlog** section in `<vault>/index.md` to track emerging themes, future deep-dive candidates, and already-covered topics so newsletters stay timely without becoming repetitive. Do not keep a separate backlog file unless Bella explicitly asks.
 
 ## Wiki
 
