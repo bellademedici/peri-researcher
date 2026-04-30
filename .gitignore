@@ -1,0 +1,6 @@
+# Local OpenClaw runtime state
+.openclaw/
+
+# Local Claude Code worktrees and settings
+.claude/worktrees/
+.claude/settings.local.json
